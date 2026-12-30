@@ -55,8 +55,17 @@ Add the `automerge` label to a pull request. When all visible statuses and check
 - Pull requests must have the configured label unless `require-label` is disabled.
 - Pull requests from forks are skipped unless `allow-forks` is enabled.
 - A pull request with zero visible statuses/check runs is never treated as green.
-- Pending, failed, cancelled, timed-out, skipped, neutral, queued, and in-progress checks are not treated as green.
+- Completed check runs with `success`, `neutral`, or `skipped` conclusions are treated as green, matching GitHub required status checks.
+- Pending, failed, cancelled, timed-out, action-required, stale, queued, and in-progress checks are not treated as green.
 - The action refreshes the pull request before merging and passes the checked head SHA to GitHub's merge API.
+
+## Scope and Limitations
+
+The default `GITHUB_TOKEN` can merge ordinary pull requests when its permissions and repository rules allow it. Pull requests that change files under `.github/workflows/`, including Dependabot updates to GitHub Actions, require a separate credential authorized to modify workflows. The same automerge configuration can therefore merge a package update and fail on a workflow update.
+
+Green checks establish check readiness; GitHub still enforces token permissions, branch protection, rulesets, required reviews, and allowed merge methods at merge time. This action calls the merge API directly and does not enable GitHub's built-in auto-merge or bypass repository rules.
+
+See the [workflow-file credential workaround](docs/permissions.md#pull-requests-that-change-workflow-files) and [troubleshooting guide](docs/troubleshooting.md).
 
 ## Inputs
 
@@ -109,6 +118,7 @@ Shorten the stability window:
 
 - [Usage](docs/usage.md)
 - [Permissions](docs/permissions.md)
+- [Troubleshooting](docs/troubleshooting.md)
 - [Security](docs/security.md)
 - [Design](docs/design.md)
 
@@ -118,7 +128,7 @@ This repository uses Node.js 24 and pnpm 11.
 
 ```bash
 corepack enable
-corepack prepare pnpm@11.2.2 --activate
+corepack prepare pnpm@11.25.0 --activate
 pnpm install
 pnpm all
 ```
